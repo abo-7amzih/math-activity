@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أنظمة المعادلات الخطية - النشاط التفاعلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1826;
+    --card: #221f35;
+    --accent: #7c5cbf;
+    --accent2: #e8645a;
+    --line1: #5bc8f5;
+    --line2: #f9c846;
+    --correct: #4ade80;
+    --wrong: #f87171;
+    --text: #f0eeff;
+    --muted: #8884aa;
+    --border: #352f55;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    background-image: radial-gradient(ellipse at 20% 20%, #1e1540 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, #1a1030 0%, transparent 60%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  header h1 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #a78bfa, #5bc8f5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeDown 0.7s ease;
+  }
+
+  .progress-bar-bg {
+    flex: 1;
+    height: 8px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #5bc8f5);
+    border-radius: 99px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .score-badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.85rem;
+    color: var(--line2);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Question Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 680px;
+    padding: 28px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    animation: fadeUp 0.5s ease;
+  }
+
+  .q-number {
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-size: 1.05rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+    line-height: 1.7;
+  }
+
+  /* Equations Display */
+  .equations-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .eq-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .eq-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .eq1-color { background: var(--line1); }
+  .eq2-color { background: var(--line2); }
+  .eq1-text { color: var(--line1); }
+  .eq2-text { color: var(--line2); }
+
+  .eq-divider {
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Canvas */
+  .graph-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 22px;
+  }
+
+  canvas {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #12101e;
+    max-width: 100%;
+  }
+
+  /* Options */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .opt-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    direction: ltr;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #2a2540;
+    transform: translateY(-2px);
+  }
+
+  .opt-btn.correct {
+    border-color: var(--correct);
+    background: rgba(74, 222, 128, 0.12);
+    color: var(--correct);
+    animation: pulse-green 0.4s ease;
+  }
+
+  .opt-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(248, 113, 113, 0.12);
+    color: var(--wrong);
+  }
+
+  .opt-btn:disabled { cursor: not-allowed; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: none;
+    animation: fadeUp 0.3s ease;
+    line-height: 1.6;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(74,222,128,0.1); border: 1px solid var(--correct); color: var(--correct); }
+  .feedback.wrong-fb { background: rgba(248,113,113,0.1); border: 1px solid var(--wrong); color: var(--wrong); }
+
+  /* Next Button */
+  .next-btn {
+    margin-top: 18px;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), #5b5bf6);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.2s;
+  }
+
+  .next-btn:hover { opacity: 0.88; }
+  .next-btn.show { display: block; animation: fadeUp 0.3s ease; }
+
+  /* Results Screen */
+  .results {
+    text-align: center;
+    display: none;
+    animation: fadeUp 0.6s ease;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .results.show { display: block; }
+
+  .results-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 30px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+
+  .trophy { font-size: 5rem; margin-bottom: 12px; }
+
+  .results-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #a78bfa, #5bc8f5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .results-score {
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--line2);
+    margin: 16px 0;
+  }
+
+  .results-msg {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+
+  .results-details {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .detail-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 22px;
+    font-size: 0.9rem;
+  }
+
+  .detail-box span {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+
+  .detail-box .correct-num { color: var(--correct); }
+  .detail-box .wrong-num { color: var(--wrong); }
+
+  .restart-btn {
+    padding: 14px 40px;
+    background: linear-gradient(135deg, var(--accent), #5b5bf6);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .restart-btn:hover { opacity: 0.88; }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-green {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  @media (max-width: 480px) {
+    .options-grid { grid-template-columns: 1fr 1fr; }
+    header h1 { font-size: 1.4rem; }
+    .card { padding: 18px; }
+    .eq-row { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 أنظمة المعادلات الخطية</h1>
+  <p>استخرج الحل من التمثيل البياني لكل نظام معادلات</p>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">1 / 10</div>
+  <div class="score-badge">✨ <span id="scoreDisplay">0</span></div>
+</div>
+
+<div class="card" id="questionCard">
+  <div class="q-number" id="qNumber">السؤال 1 من 10</div>
+  <div class="q-text">ما هو الحل لنظام المعادلتين الموضحتين في الرسم البياني أدناه؟</div>
+
+  <div class="equations-box">
+    <div class="eq-row">
+      <span class="eq-dot eq1-color"></span>
+      <span class="eq1-text" id="eq1Label"></span>
+    </div>
+    <div class="eq-divider"></div>
+    <div class="eq-row">
+      <span class="eq-dot eq2-color"></span>
+      <span class="eq2-text" id="eq2Label"></span>
+    </div>
+  </div>
+
+  <div class="graph-wrap">
+    <canvas id="graphCanvas" width="480" height="340"></canvas>
+  </div>
+
+  <div class="options-grid" id="optionsGrid"></div>
+
+  <div class="feedback" id="feedback"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+    السؤال التالي ←
+  </button>
+</div>
+
+<div class="results" id="resultsScreen">
+  <div class="results-card">
+    <div class="trophy" id="trophyIcon">🏆</div>
+    <div class="results-title">انتهى النشاط!</div>
+    <div class="results-score" id="finalScore"></div>
+    <div class="results-msg" id="resultsMsg"></div>
+    <div class="results-details">
+      <div class="detail-box">
+        <span class="correct-num" id="correctCount"></span>
+        إجابات صحيحة ✅
+      </div>
+      <div class="detail-box">
+        <span class="wrong-num" id="wrongCount"></span>
+        إجابات خاطئة ❌
+      </div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">🔄 إعادة النشاط</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    eq1: { m: 1, b: 1 },
+    eq2: { m: -1, b: 3 },
+    label1: "y = x + 1",
+    label2: "y = -x + 3",
+    solution: { x: 1, y: 2 },
+    wrong: [{ x: 2, y: 3 }, { x: 0, y: 3 }, { x: -1, y: 4 }]
+  },
+  {
+    eq1: { m: 2, b: -1 },
+    eq2: { m: 1, b: 1 },
+    label1: "y = 2x - 1",
+    label2: "y = x + 1",
+    solution: { x: 2, y: 3 },
+    wrong: [{ x: 1, y: 2 }, { x: 3, y: 4 }, { x: 0, y: 1 }]
+  },
+  {
+    eq1: { m: 1, b: -2 },
+    eq2: { m: -2, b: 4 },
+    label1: "y = x - 2",
+    label2: "y = -2x + 4",
+    solution: { x: 2, y: 0 },
+    wrong: [{ x: 1, y: 2 }, { x: 3, y: -2 }, { x: 0, y: 4 }]
+  },
+  {
+    eq1: { m: 3, b: -1 },
+    eq2: { m: 1, b: 3 },
+    label1: "y = 3x - 1",
+    label2: "y = x + 3",
+    solution: { x: 2, y: 5 },
+    wrong: [{ x: 1, y: 4 }, { x: 3, y: 6 }, { x: 0, y: 3 }]
+  },
+  {
+    eq1: { m: -1, b: 4 },
+    eq2: { m: 2, b: -2 },
+    label1: "y = -x + 4",
+    label2: "y = 2x - 2",
+    solution: { x: 2, y: 2 },
+    wrong: [{ x: 1, y: 3 }, { x: 3, y: 1 }, { x: 0, y: 4 }]
+  },
+  {
+    eq1: { m: 1, b: 3 },
+    eq2: { m: -2, b: 0 },
+    label1: "y = x + 3",
+    label2: "y = -2x",
+    solution: { x: -1, y: 2 },
+    wrong: [{ x: 0, y: 0 }, { x: 1, y: 4 }, { x: -2, y: 4 }]
+  },
+  {
+    eq1: { m: 2, b: 1 },
+    eq2: { m: -1, b: 4 },
+    label1: "y = 2x + 1",
+    label2: "y = -x + 4",
+    solution: { x: 1, y: 3 },
+    wrong: [{ x: 2, y: 5 }, { x: 0, y: 4 }, { x: 3, y: 7 }]
+  },
+  {
+    eq1: { m: 1, b: -1 },
+    eq2: { m: 3, b: -5 },
+    label1: "y = x - 1",
+    label2: "y = 3x - 5",
+    solution: { x: 2, y: 1 },
+    wrong: [{ x: 1, y: 0 }, { x: 3, y: 2 }, { x: 0, y: -1 }]
+  },
+  {
+    eq1: { m: -1, b: 2 },
+    eq2: { m: 1, b: -4 },
+    label1: "y = -x + 2",
+    label2: "y = x - 4",
+    solution: { x: 3, y: -1 },
+    wrong: [{ x: 2, y: 0 }, { x: 1, y: 1 }, { x: 4, y: -2 }]
+  },
+  {
+    eq1: { m: 2, b: -3 },
+    eq2: { m: -1, b: 3 },
+    label1: "y = 2x - 3",
+    label2: "y = -x + 3",
+    solution: { x: 2, y: 1 },
+    wrong: [{ x: 1, y: 2 }, { x: 3, y: 3 }, { x: 0, y: 3 }]
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(arr) {
+  return arr.slice().sort(() => Math.random() - 0.5);
+}
+
+function drawGraph(q) {
+  const canvas = document.getElementById('graphCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const scale = 30;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#12101e';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#201d35';
+  ctx.lineWidth = 1;
+  for (let i = -8; i <= 8; i++) {
+    const x = cx + i * scale;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    const y = cy + i * scale;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#3d3660';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#4a4470';
+  ctx.font = '11px Tajawal';
+  ctx.textAlign = 'center';
+  for (let i = -7; i <= 7; i++) {
+    if (i === 0) continue;
+    const x = cx + i * scale;
+    ctx.fillText(i, x, cy + 14);
+    const y = cy - i * scale;
+    ctx.textAlign = 'right';
+    ctx.fillText(i, cx - 5, y + 4);
+    ctx.textAlign = 'center';
+  }
+
+  ctx.fillStyle = '#4a4470';
+  ctx.font = '12px Tajawal';
+  ctx.fillText('x', W - 10, cy - 6);
+  ctx.textAlign = 'right';
+  ctx.fillText('y', cx + 14, 12);
+  ctx.textAlign = 'center';
+
+  // Draw line
+  function drawLine(m, b, color) {
+    const x1 = -cx / scale;
+    const x2 = (W - cx) / scale;
+    const y1 = m * x1 + b;
+    const y2 = m * x2 + b;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx + x1 * scale, cy - y1 * scale);
+    ctx.lineTo(cx + x2 * scale, cy - y2 * scale);
+    ctx.stroke();
+  }
+
+  drawLine(q.eq1.m, q.eq1.b, '#5bc8f5');
+  drawLine(q.eq2.m, q.eq2.b, '#f9c846');
+
+  // Intersection glow
+  const sx = cx + q.solution.x * scale;
+  const sy = cy - q.solution.y * scale;
+
+  ctx.beginPath();
+  ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(167,139,250,0.15)';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#a78bfa';
+  ctx.shadowColor = '#a78bfa';
+  ctx.shadowBlur = 10;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function loadQuestion() {
+  const q = questions[current];
+  answered = false;
+
+  document.getElementById('qNumber').textContent = `السؤال ${current + 1} من 10`;
+  document.getElementById('eq1Label').textContent = q.label1;
+  document.getElementById('eq2Label').textContent = q.label2;
+
+  // Progress
+  const pct = (current / 10) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${current + 1} / 10`;
+
+  drawGraph(q);
+
+  // Options
+  const allOpts = shuffle([q.solution, ...q.wrong]);
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  allOpts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = `( ${opt.x} , ${opt.y} )`;
+    btn.onclick = () => checkAnswer(opt, q.solution, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('nextBtn').classList.remove('show');
+}
+
+function checkAnswer(chosen, correct, btn) {
+  if (answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+  const isCorrect = chosen.x === correct.x && chosen.y === correct.y;
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score++;
+    document.getElementById('scoreDisplay').textContent = score;
+    fb.textContent = `✅ إجابة صحيحة! نقطة التقاطع هي ( ${correct.x} , ${correct.y} ) وهي حل النظام.`;
+    fb.className = 'feedback show correct-fb';
+  } else {
+    btn.classList.add('wrong');
+    // Highlight correct
+    allBtns.forEach(b => {
+      const coords = b.textContent.trim().replace(/\s/g, '').replace('(', '').replace(')', '');
+      const parts = coords.split(',');
+      if (parseInt(parts[0]) === correct.x && parseInt(parts[1]) === correct.y) {
+        b.classList.add('correct');
+      }
+    });
+    fb.textContent = `❌ إجابة خاطئة. الحل الصحيح هو ( ${correct.x} , ${correct.y} ) — نقطة التقاطع بين الخطين.`;
+    fb.className = 'feedback show wrong-fb';
+  }
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = current < 9 ? 'السؤال التالي ←' : '🎉 عرض النتيجة';
+  nextBtn.classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current < 10) {
+    document.getElementById('questionCard').style.animation = 'none';
+    requestAnimationFrame(() => {
+      document.getElementById('questionCard').style.animation = 'fadeUp 0.4s ease';
+      loadQuestion();
+    });
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById('questionCard').style.display = 'none';
+  document.getElementById('progressBar').style.width = '100%';
+
+  const screen = document.getElementById('resultsScreen');
+  screen.classList.add('show');
+
+  document.getElementById('finalScore').textContent = `${score} / 10`;
+  document.getElementById('correctCount').textContent = score;
+  document.getElementById('wrongCount').textContent = 10 - score;
+
+  let msg = '', trophy = '🏆';
+  if (score === 10) { msg = 'أداء مثالي! أتقنت قراءة الحل من التمثيل البياني بشكل كامل.'; trophy = '🏆'; }
+  else if (score >= 8) { msg = 'ممتاز! أنت متمكن من استخراج الحل من الرسم البياني.'; trophy = '🥇'; }
+  else if (score >= 6) { msg = 'جيد جداً! يمكنك مراجعة الأسئلة التي أخطأت بها.'; trophy = '🥈'; }
+  else if (score >= 4) { msg = 'جيد. راجع كيفية إيجاد نقطة التقاطع من الرسم البياني.'; trophy = '🥉'; }
+  else { msg = 'تحتاج إلى مراجعة أكثر. حاول مرة أخرى وركز على نقطة التقاطع!'; trophy = '📚'; }
+
+  document.getElementById('trophyIcon').textContent = trophy;
+  document.getElementById('resultsMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  current = 0; score = 0;
+  document.getElementById('scoreDisplay').textContent = 0;
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.getElementById('questionCard').style.display = '';
+  loadQuestion();
+}
+
+// Start
+loadQuestion();
+</script>
+</body>
+</html>
